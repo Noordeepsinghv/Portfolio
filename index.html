@@ -6,6 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Noordeep Singh</title>
     <link rel="icon" type="image/webp" href="assets/images/profile.webp">
+    <script>
+        (() => {
+            try {
+                const p = localStorage.getItem("theme-preference");
+                const dark = p === "dark" || (p !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.theme = dark ? "dark" : "light";
+            } catch { }
+        })();
+    </script>
     <link rel="stylesheet" href="assets/css/fonts.css">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -24,9 +33,12 @@
             <a href="https://github.com/Noordeepsinghv" id="github" target="_blank" rel="noopener noreferrer">Github</a>
             <a href="https://leetcode.com/u/eISTti3LNG/" id="leetcode" target="_blank"
                 rel="noopener noreferrer">Leetcode</a>
-            <button id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"
-                title="Toggle color theme">
-                <span aria-hidden="true"></span>
+            <button id="theme-toggle" type="button" data-theme="system" aria-label="Theme: system. Switch to light theme" title="Theme: system">
+                <span class="theme-icons" aria-hidden="true">
+                    <i class="theme-icon-system fa-solid fa-circle-half-stroke"></i>
+                    <i class="theme-icon-light fa-solid fa-sun"></i>
+                    <i class="theme-icon-dark fa-solid fa-moon"></i>
+                </span>
             </button>
         </div>
     </header>
@@ -38,8 +50,7 @@
                 </span> <br>
                 <span class="second-line">I'm a </span> <span class="highlight">2nd Year Student</span>
                 <span>at</span> <br>
-                <abbr class="highlight institution" title="Shaheed Bhagat Singh State University"
-                    tabindex="0">SBSSU</abbr>
+                <abbr class="highlight institution" tabindex="0">SBSSU</abbr>
             </div>
             <div id="intro-image-frame">
                 <img src="assets/images/HeadShortTransparent.webp" alt="Portrait of Noordeep Singh" id="intro-img">

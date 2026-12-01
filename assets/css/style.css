@@ -1,7 +1,7 @@
 * {
     border: 0;
-    box-sizing: border-box;
     margin: 0;
+    box-sizing: border-box;
 }
 
 @property --image-fade {
@@ -11,6 +11,7 @@
 }
 
 :root {
+    color-scheme: light;
     --blue-spruce: #0f766e;
     --golden-orange: #f59e0b;
     --shadow-grey: #1e212b;
@@ -22,11 +23,12 @@
     --image-fade: rgba(255, 255, 255, 0.96);
     --theme-duration: 280ms;
     --theme-ease: ease;
-    --interaction-duration: 180ms;
+    --interaction-duration: 240ms;
     --intro-frame-width: 230px;
 }
 
-body[data-theme="dark"] {
+:root[data-theme="dark"] {
+    color-scheme: dark;
     --shadow-grey: #f3f4f6;
     --white: #171b24;
     --muted-text: rgba(243, 244, 246, 0.74);
@@ -40,12 +42,7 @@ body {
     background-color: var(--white);
     color: var(--shadow-grey);
     line-height: 1.6;
-    color-scheme: light;
     transition: background-color var(--theme-duration) var(--theme-ease), color var(--theme-duration) var(--theme-ease);
-}
-
-body[data-theme="dark"] {
-    color-scheme: dark;
 }
 
 header {
@@ -94,6 +91,109 @@ header {
     transition: background-color var(--theme-duration) var(--theme-ease), color var(--interaction-duration) var(--theme-ease);
 }
 
+#links-block {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    justify-content: right;
+    gap: 20px;
+    color: var(--muted-text);
+}
+
+#links-block a {
+    position: relative;
+    color: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    transition: color 180ms ease;
+}
+
+#links-block a::after {
+    position: absolute;
+    right: 0;
+    bottom: -5px;
+    left: 0;
+    height: 2px;
+    background-color: currentColor;
+    content: "";
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 180ms ease;
+}
+
+#links-block a:hover,
+#links-block a:focus-visible {
+    color: var(--lavender-purple);
+}
+
+#links-block a:hover::after,
+#links-block a:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left;
+}
+
+#links-block a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 5px;
+}
+
+#theme-toggle {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    padding: 3px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background-color: transparent;
+    color: var(--shadow-grey);
+    cursor: pointer;
+    overflow: hidden;
+    opacity: 1;
+    transition: background-color var(--interaction-duration) var(--theme-ease),
+        color var(--theme-duration) var(--theme-ease);
+}
+
+#theme-toggle .theme-icons {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+#theme-toggle .theme-icons i {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: medium;
+    opacity: 0;
+    pointer-events: none;
+    transform: rotate(-28deg);
+    transition: opacity var(--theme-duration) var(--theme-ease),
+        transform var(--theme-duration) cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+#theme-toggle[data-theme="system"] .theme-icon-system,
+#theme-toggle[data-theme="light"] .theme-icon-light,
+#theme-toggle[data-theme="dark"] .theme-icon-dark {
+    opacity: 1;
+    transform: rotate(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #theme-toggle .theme-icons i {
+        transition-duration: 1ms;
+    }
+}
+
+#theme-toggle:focus-visible {
+    outline: 2px solid var(--blue-spruce);
+    outline-offset: 4px;
+}
+
 #intro-layout {
     display: flex;
     align-items: center;
@@ -135,17 +235,6 @@ header {
     cursor: pointer;
 }
 
-#intro .institution::after {
-    position: absolute;
-    right: 0;
-    bottom: -8px;
-    left: 0;
-    height: 4px;
-    border-radius: 2px;
-    background-color: var(--golden-orange);
-    content: "";
-}
-
 #intro .institution::before {
     position: absolute;
     bottom: -52px;
@@ -159,7 +248,7 @@ header {
     background-color: var(--white);
     box-shadow: 0 8px 20px rgba(30, 33, 43, 0.16);
     color: var(--shadow-grey);
-    content: attr(title);
+    content: "Shaheed Bhagat Singh State University";
     font-size: 13px;
     font-weight: 600;
     letter-spacing: 0;
@@ -170,15 +259,26 @@ header {
     transition: background-color var(--theme-duration) var(--theme-ease), color var(--theme-duration) var(--theme-ease), opacity var(--interaction-duration) var(--theme-ease), transform var(--interaction-duration) var(--theme-ease);
 }
 
-#intro .institution:hover::before,
-#intro .institution:focus-visible::before {
-    opacity: 1;
-    transform: translateY(0);
+#intro .institution::after {
+    position: absolute;
+    right: 0;
+    bottom: -8px;
+    left: 0;
+    height: 4px;
+    border-radius: 2px;
+    background-color: var(--golden-orange);
+    content: "";
 }
 
 #intro .institution:focus-visible {
     outline: 2px solid var(--blue-spruce);
     outline-offset: 4px;
+}
+
+#intro .institution:hover::before,
+#intro .institution:focus-visible::before {
+    opacity: 1;
+    transform: translateY(0);
 }
 
 #intro-image-frame {
@@ -225,6 +325,13 @@ header {
     transition: --image-fade var(--theme-duration) var(--theme-ease);
 }
 
+#intro-image-frame:hover,
+#intro-image-frame:focus-within {
+    box-shadow: calc(var(--intro-frame-width)/100*3) calc(var(--intro-frame-width)/100*7) 0 var(--golden-orange);
+    transform: rotate(-2deg) translateY(-6px);
+}
+
+
 @media (hover: none) and (any-pointer: coarse) {
     #intro-image-frame {
         --tilt: var(--scroll-tilt, 4deg);
@@ -245,12 +352,6 @@ header {
         box-shadow: 8px 8px 0 rgba(15, 118, 110, 0.18);
         transform: translateY(-4px);
     }
-}
-
-#intro-image-frame:hover,
-#intro-image-frame:focus-within {
-    box-shadow: calc(var(--intro-frame-width)/100*3) calc(var(--intro-frame-width)/100*7) 0 var(--golden-orange);
-    transform: rotate(-2deg) translateY(-6px);
 }
 
 /* Hover only on devices that really hover (no sticky hover on phones) */
@@ -306,11 +407,11 @@ header {
 
 .about-content {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(180px, 0.8fr);
+    grid-template-columns: minmax(50px, 1fr) minmax(180px, 0.8fr);
     gap: 40px;
 }
 
-.about-content>p {
+.about-content> p {
     max-width: 540px;
     color: var(--muted-text);
     font-size: 18px;
@@ -699,87 +800,6 @@ header {
 #contact-status {
     color: var(--muted-text);
     font-size: 13px;
-}
-
-#links-block {
-    justify-self: end;
-    display: flex;
-    align-items: center;
-    justify-content: right;
-    gap: 20px;
-    color: var(--muted-text);
-}
-
-#links-block a {
-    position: relative;
-    color: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-    text-decoration: none;
-    transition: color 180ms ease;
-}
-
-#links-block a::after {
-    position: absolute;
-    right: 0;
-    bottom: -5px;
-    left: 0;
-    height: 2px;
-    background-color: currentColor;
-    content: "";
-    transform: scaleX(0);
-    transform-origin: right;
-    transition: transform 180ms ease;
-}
-
-#links-block a:hover,
-#links-block a:focus-visible {
-    color: var(--lavender-purple);
-}
-
-#links-block a:hover::after,
-#links-block a:focus-visible::after {
-    transform: scaleX(1);
-    transform-origin: left;
-}
-
-#links-block a:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 5px;
-}
-
-#theme-toggle {
-    position: relative;
-    width: 48px;
-    height: 26px;
-    padding: 3px;
-    border: 1px solid var(--lavender-purple);
-    border-radius: 999px;
-    background-color: var(--shadow-grey);
-    cursor: pointer;
-    transition: background-color 280ms ease, border-color 280ms ease;
-}
-
-#theme-toggle span {
-    display: block;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background-color: var(--golden-orange);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-    transform: translateX(0);
-    transition: background-color 280ms ease, transform 280ms ease;
-}
-
-#theme-toggle[aria-pressed="true"] span {
-    background-color: var(--blue-spruce);
-    transform: translateX(20px);
-}
-
-#theme-toggle:focus-visible {
-    outline: 2px solid var(--blue-spruce);
-    outline-offset: 4px;
 }
 
 #goto-top-button {

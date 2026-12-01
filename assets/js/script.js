@@ -1,25 +1,43 @@
 const emailButton = document.querySelector("#email");
 const themeToggle = document.querySelector("#theme-toggle");
 const headerAvatar = document.querySelector("#header-img")
+const THEME_KEY = "theme-preference";
+const THEME_ORDER = ["system", "light", "dark"];
+const deviceTheme = window.matchMedia("(prefers-color-scheme: dark)");
 
-const setTheme = (theme) => {
-	document.body.dataset.theme = theme;
-	themeToggle.setAttribute("aria-pressed", theme === "dark");
-	themeToggle.setAttribute("aria-label", `Switch to ${theme === "dark" ? "light" : "dark"} mode`);
+const getPreference = () => {
+	try {
+		const saved = localStorage.getItem(THEME_KEY);
+		return THEME_ORDER.includes(saved) ? saved : "system";
+	} catch {
+		return "system";
+	}
 };
 
-const deviceTheme = window.matchMedia("(prefers-color-scheme: dark)");
-const getDeviceTheme = () => deviceTheme.matches ? "dark" : "light";
+const resolveTheme = (pref) => pref === "system" ? (deviceTheme.matches ? "dark" : "light") : pref;
 
-setTheme(getDeviceTheme());
+const applyTheme = (pref) => {
+	document.documentElement.dataset.theme = resolveTheme(pref);
+	themeToggle.setAttribute("data-theme", pref);
 
+	const next = THEME_ORDER[(THEME_ORDER.indexOf(pref) + 1) % THEME_ORDER.length];
+	themeToggle.setAttribute("aria-label", `Theme: ${pref}. Switch to ${next} theme.`);
+	themeToggle.setAttribute("title", `Theme: ${pref}`);
+};
+
+applyTheme(getPreference());
+
+//Look for toggle click
 themeToggle.addEventListener("click", () => {
-	const nextTheme = document.body.dataset.theme === "dark" ? "light" : "dark";
-	setTheme(nextTheme);
+	const current = getPreference();
+	const next = THEME_ORDER[(THEME_ORDER.indexOf(current) + 1) % THEME_ORDER.length];
+	try { localStorage.setItem(THEME_KEY, next); } catch { }
+	applyTheme(next);
 });
 
+//Follow OS theme changes
 deviceTheme.addEventListener("change", () => {
-	setTheme(getDeviceTheme());
+	if (getPreference() === "system") applyTheme("system");
 });
 
 emailButton.addEventListener("click", async () => {
