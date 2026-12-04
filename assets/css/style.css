@@ -1046,7 +1046,7 @@ header {
     }
 
     #email {
-        font-size: 12px;
+        font-size: 14px;
     }
 
     #header-right {
@@ -1054,11 +1054,11 @@ header {
     }
 }
 
-@media (min-width: 381px) and (max-width: 600px) {
+@media (min-width: 441px) and (max-width: 600px) {
     #links-block {
         max-width: none;
         min-width: 0;
-        gap: 8px;
+        gap: 4px;
     }
 
     .header-link {
@@ -1107,7 +1107,7 @@ header {
     }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 440px) {
     :root {
         --intro-frame-width: 96px;
     }
@@ -1126,7 +1126,7 @@ header {
     }
 
     #email {
-        font-size: 12px;
+        font-size: 14px;
     }
 
     #links-block {
