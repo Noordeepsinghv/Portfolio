@@ -1,9 +1,48 @@
 const emailButton = document.querySelector("#email");
 const themeToggle = document.querySelector("#theme-toggle");
-const headerAvatar = document.querySelector("#header-img")
+const headerAvatar = document.querySelector("#header-img");
+const headerLinksBlock = document.querySelector("#links-block");
+let iconStackResetTimer;
+let emailMessageTimer;
+let iconStackExpansionClick;
 const THEME_KEY = "theme-preference";
 const THEME_ORDER = ["system", "light", "dark"];
 const deviceTheme = window.matchMedia("(prefers-color-scheme: dark)");
+
+const collapseIconStack = () => {
+	window.clearTimeout(iconStackResetTimer);
+	iconStackResetTimer = undefined;
+	headerLinksBlock.style.setProperty("--icon-stack-seperation", "-14px");
+};
+
+const scheduleIconStackCollapse = () => {
+	window.clearTimeout(iconStackResetTimer);
+	iconStackResetTimer = window.setTimeout(collapseIconStack, 1400);
+};
+
+headerLinksBlock.addEventListener("click", (event) => {
+	if (!window.matchMedia("(max-width: 380px)").matches) return;
+
+	if (headerLinksBlock.style.getPropertyValue("--icon-stack-seperation") !== "0px") {
+		event.preventDefault();
+		iconStackExpansionClick = event;
+		window.clearTimeout(iconStackResetTimer);
+		headerLinksBlock.style.setProperty("--icon-stack-seperation", "0px");
+		scheduleIconStackCollapse();
+	}
+});
+
+document.addEventListener("click", (event) => {
+	if (event === iconStackExpansionClick) {
+		iconStackExpansionClick = undefined;
+		return;
+	}
+
+	const separation = headerLinksBlock.style.getPropertyValue("--icon-stack-seperation");
+	if (separation && separation !== "-14px") {
+		collapseIconStack();
+	}
+});
 
 const getPreference = () => {
 	try {
@@ -45,16 +84,18 @@ emailButton.addEventListener("click", async () => {
 
 	try {
 		await navigator.clipboard.writeText(emailAddress);
-		emailButton.textContent = "Copied!";
-		window.setTimeout(() => {
-			emailButton.textContent = emailAddress;
-		}, 1400);
+		emailButton.style.setProperty("--message", "Copied!");
+		
 	} catch {
-		emailButton.textContent = "Copy failed";
-		window.setTimeout(() => {
-			emailButton.textContent = emailAddress;
-		}, 1400);
+		emailButton.style.setProperty("--message", "Copy failed");
 	}
+	emailButton.classList.add("message");
+	headerLinksBlock.style.setProperty("--icon-stack-seperation", "-26px");
+	scheduleIconStackCollapse();
+	window.clearTimeout(emailMessageTimer);
+	emailMessageTimer = window.setTimeout(() => {
+		emailButton.classList.remove("message");
+	}, 1400);
 });
 
 const contactForm = document.querySelector("#contact-form");
