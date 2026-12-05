@@ -6,282 +6,284 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Noordeep Singh</title>
     <link rel="icon" type="image/webp" href="assets/images/profile.webp">
+
+    <!-- Apply the saved theme before first paint to avoid a flash of the wrong theme. -->
     <script>
         (() => {
             try {
-                const p = localStorage.getItem("theme-preference");
-                const dark = p === "dark" || (p !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
-                document.documentElement.dataset.theme = dark ? "dark" : "light";
+                const preference = localStorage.getItem("theme-preference");
+                const isDark = preference === "dark"
+                    || (preference !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.theme = isDark ? "dark" : "light";
             } catch { }
         })();
     </script>
+
     <link rel="stylesheet" href="assets/css/fonts.css">
     <link rel="stylesheet" href="assets/css/style.css">
+
+    <script src="assets/js/script.js" defer></script>
+    <script src="https://kit.fontawesome.com/374211dff5.js" crossorigin="anonymous" defer></script>
 </head>
 
 <body>
-    <header>
-        <div id="email-block">
-            <img src="assets/images/profile.webp" alt="IMG" id="header-img">
-            <button id="email" class="" type="button" aria-label="Copy email address">
-                noordeep.tech@gmail.com
-            </button>
+    <header class="site-header">
+        <div class="site-header__profile">
+            <img class="site-header__avatar" id="header-img" src="assets/images/profile.webp" alt="Noordeep Singh">
+            <button class="site-header__email" id="email" type="button" aria-label="Copy email address">noordeep.tech@gmail.com</button>
         </div>
-        <div id="header-right">
-            <div id="links-block">
-                <div id="first-link" class="header-link">
-                    <i class="fa-brands fa-square-linkedin"></i>
-                    <a href="https://www.linkedin.com/in/noordeep-singh-9b6608282/" id="linkedin" target="_blank"
-                        rel="noopener noreferrer">LinkedIn</a>
-                </div>
-                <div id="second-link" class="header-link">
-                    <i class="fa-brands fa-github"></i>
-                    <a href="https://github.com/Noordeepsinghv" id="github" target="_blank"
-                        rel="noopener noreferrer">Github</a>
-                </div>
-                <div id="third-link" class="header-link">
-                     <i class="fa-brands fa-leetcode"></i>
-                    <a href="https://leetcode.com/u/eISTti3LNG/" id="leetcode" target="_blank"
-                        rel="noopener noreferrer">Leetcode</a>
-                </div>
-            </div>
-            <button id="theme-toggle" type="button" data-theme="system"
+
+        <div class="site-header__actions">
+            <nav class="social-links" id="social-links" aria-label="Social profiles">
+                <a class="social-link" href="https://www.linkedin.com/in/noordeep-singh-9b6608282/" target="_blank"
+                    rel="noopener noreferrer">
+                    <i class="social-link__icon fa-brands fa-square-linkedin" aria-hidden="true"></i>
+                    <span class="social-link__label">LinkedIn</span>
+                </a>
+                <a class="social-link" href="https://github.com/Noordeepsinghv" target="_blank"
+                    rel="noopener noreferrer">
+                    <i class="social-link__icon fa-brands fa-github" aria-hidden="true"></i>
+                    <span class="social-link__label">Github</span>
+                </a>
+                <a class="social-link" href="https://leetcode.com/u/eISTti3LNG/" target="_blank"
+                    rel="noopener noreferrer">
+                    <i class="social-link__icon fa-brands fa-leetcode" aria-hidden="true"></i>
+                    <span class="social-link__label">Leetcode</span>
+                </a>
+            </nav>
+
+            <button class="theme-toggle" id="theme-toggle" type="button" data-theme="system"
                 aria-label="Theme: system. Switch to light theme" title="Theme: system">
-                <span class="theme-icons" aria-hidden="true">
-                    <i class="theme-icon-system fa-solid fa-circle-half-stroke"></i>
-                    <i class="theme-icon-light fa-solid fa-sun"></i>
-                    <i class="theme-icon-dark fa-solid fa-moon"></i>
+                <span class="theme-toggle__icons" aria-hidden="true">
+                    <i class="theme-toggle__icon theme-toggle__icon--system fa-solid fa-circle-half-stroke"></i>
+                    <i class="theme-toggle__icon theme-toggle__icon--light fa-solid fa-sun"></i>
+                    <i class="theme-toggle__icon theme-toggle__icon--dark fa-solid fa-moon"></i>
                 </span>
             </button>
         </div>
     </header>
+
     <main>
-        <div id="intro-layout">
-            <div id="intro">
-                <span class="first-line highlight">
-                    Hi, I'm Noordeep Singh!
-                </span> <br>
-                <span class="second-line">I'm a </span> <span class="highlight">2nd Year Student</span>
-                <span>at</span> <br>
-                <abbr class="highlight institution" tabindex="0">SBSSU</abbr>
-            </div>
-            <div id="intro-image-frame">
-                <img src="assets/images/HeadShortTransparent.webp" alt="Portrait of Noordeep Singh" id="intro-img">
+        <div class="intro">
+            <h1 class="intro__text">
+                <span class="intro__name intro__highlight">Hi, I'm Noordeep Singh!</span>
+                I'm a <span class="intro__highlight">2nd Year Student</span> at
+                <abbr class="intro__institution intro__highlight" tabindex="0"
+                    data-full-name="Shaheed Bhagat Singh State University">SBSSU</abbr>
+            </h1>
+            <div class="photo-frame" id="intro-image-frame">
+                <img class="photo-frame__img" src="assets/images/HeadShortTransparent.webp"
+                    alt="Portrait of Noordeep Singh">
             </div>
         </div>
+
+        <section class="section about" id="about" aria-labelledby="about-title">
+            <div>
+                <span class="section-kicker">A little more</span>
+                <h2 class="section-title" id="about-title">About me</h2>
+            </div>
+            <div class="about__content">
+                <p class="about__text">
+                    Currently pursuing a B.Tech in Computer Science and Engineering. Beyond my coursework, I like
+                    turning my ideas and imagination into useful solutions. I'm always learning new technologies and
+                    aiming to improve 1% every day.
+                </p>
+                <dl class="about__details">
+                    <div class="about__item">
+                        <dt>Currently</dt>
+                        <dd>Learning and building</dd>
+                    </div>
+                    <div class="about__item">
+                        <dt>Focus</dt>
+                        <dd>Logic Building</dd>
+                        <dd>Web development</dd>
+                    </div>
+                    <div class="about__item">
+                        <dt>Open to</dt>
+                        <dd>New ideas and conversations</dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+
+        <section class="section" id="skills" aria-labelledby="skills-title">
+            <div class="section-header">
+                <div>
+                    <span class="section-kicker">The toolkit</span>
+                    <h2 class="section-title" id="skills-title">Skills</h2>
+                </div>
+                <p class="section-lead">A toolkit shaped by building real things: scrapers, games, and systems that
+                    actually run.</p>
+            </div>
+            <div class="card-grid">
+                <article class="card card--accent skill-card">
+                    <span class="card__index">01</span>
+                    <h3 class="card__title">Programming</h3>
+                    <p class="card__text">Writing logic that works, from console games to data scripts.</p>
+                    <ul class="tag-list tag-list--outline" aria-label="Programming skills">
+                        <li>C++</li>
+                        <li>Python</li>
+                        <li>JavaScript</li>
+                        <li>Problem solving</li>
+                    </ul>
+                </article>
+                <article class="card card--accent skill-card">
+                    <span class="card__index">02</span>
+                    <h3 class="card__title">Data &amp; automation</h3>
+                    <p class="card__text">Collecting, cleaning, and structuring messy data into something usable.</p>
+                    <ul class="tag-list tag-list--outline" aria-label="Data and automation skills">
+                        <li>Web scraping</li>
+                        <li>Data cleaning</li>
+                        <li>JSON</li>
+                        <li>Excel formulas</li>
+                    </ul>
+                </article>
+                <article class="card card--accent skill-card">
+                    <span class="card__index">03</span>
+                    <h3 class="card__title">Linux &amp; systems</h3>
+                    <p class="card__text">Comfortable in the terminal, and in tuning setups until they behave.</p>
+                    <ul class="tag-list tag-list--outline" aria-label="Linux and systems skills">
+                        <li>Ubuntu</li>
+                        <li>Network &amp; proxy routing</li>
+                        <li>Android customization</li>
+                        <li>Open-source tools</li>
+                    </ul>
+                </article>
+                <article class="card card--accent skill-card">
+                    <span class="card__index">04</span>
+                    <h3 class="card__title">Web &amp; workflow</h3>
+                    <p class="card__text">Clean, responsive interfaces, shipped with proper version control.</p>
+                    <ul class="tag-list tag-list--outline" aria-label="Web and workflow skills">
+                        <li>HTML &amp; CSS</li>
+                        <li>Responsive design</li>
+                        <li>Git &amp; GitHub</li>
+                        <li>Markov chains</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <section class="section section--spacious" id="projects" aria-labelledby="projects-title">
+            <div class="section-header">
+                <div>
+                    <span class="section-kicker">Selected work</span>
+                    <h2 class="section-title" id="projects-title">Projects</h2>
+                </div>
+                <p class="section-lead">Small, focused builds that show how I think, learn, and solve problems.</p>
+            </div>
+            <div class="card-grid">
+                <article class="card card--accent project-card">
+                    <span class="card__index">01</span>
+                    <h3 class="card__title">Rock Paper Scissors with Markov-Chain AI</h3>
+                    <p class="card__text">A C++ terminal game where the computer learns your habits instead of playing
+                        randomly. It builds a table of how often each of your moves follows another, predicts your next
+                        move from your last one, and plays the counter. Move history is saved to JSON, so the AI keeps
+                        learning across sessions.</p>
+                    <ul class="tag-list" aria-label="Technologies used">
+                        <li>C++</li>
+                        <li>Markov chain</li>
+                        <li>JSON (nlohmann/json)</li>
+                    </ul>
+                    <div class="project-links">
+                        <a href="https://github.com/Noordeepsinghv/rock-paper-scissors" target="_blank"
+                            rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+                    </div>
+                </article>
+                <article class="card card--accent project-card">
+                    <span class="card__index">02</span>
+                    <h3 class="card__title">Mini Projects</h3>
+                    <p class="card__text">A collection of small front-end projects built with HTML, CSS, and JavaScript
+                        to practice DOM manipulation and event handling. Includes a working calculator, a simple
+                        interest calculator, and a background color switcher, each deployed on GitHub Pages.</p>
+                    <ul class="mini-project-list">
+                        <li><a href="https://noordeepsinghv.github.io/Mini-Projects/Calculator/index.html"
+                                target="_blank" rel="noopener noreferrer">Calculator ↗</a></li>
+                        <li><a href="https://noordeepsinghv.github.io/Mini-Projects/Simple%20Interest%20Calculator/index.html"
+                                target="_blank" rel="noopener noreferrer">Simple Interest Calculator ↗</a></li>
+                        <li><a href="https://noordeepsinghv.github.io/Mini-Projects/Back-Color-Switcher/backColorSwitcher.html"
+                                target="_blank" rel="noopener noreferrer">Color Switcher ↗</a></li>
+                    </ul>
+                    <ul class="tag-list" aria-label="Technologies used">
+                        <li>HTML</li>
+                        <li>CSS</li>
+                        <li>JavaScript</li>
+                    </ul>
+                    <div class="project-links">
+                        <a href="https://github.com/Noordeepsinghv/Mini-Projects" target="_blank"
+                            rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+                    </div>
+                </article>
+                <article class="card card--accent project-card">
+                    <span class="card__index">03</span>
+                    <h3 class="card__title">Tic-Tac-Toe</h3>
+                    <p class="card__text">A browser-based Tic-Tac-Toe game built with HTML, CSS, and vanilla
+                        JavaScript. My first game project, where I practiced game state handling and win detection.</p>
+                    <ul class="tag-list" aria-label="Technologies used">
+                        <li>HTML</li>
+                        <li>CSS</li>
+                        <li>JavaScript</li>
+                    </ul>
+                    <div class="project-links">
+                        <a href="https://noordeepsinghv.github.io/tic-tac-toe/" target="_blank"
+                            rel="noopener noreferrer">Live <span aria-hidden="true">↗</span></a>
+                        <a href="https://github.com/Noordeepsinghv/tic-tac-toe" target="_blank"
+                            rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+                    </div>
+                </article>
+                <article class="card project-card">
+                    <span class="card__index">04</span>
+                    <h3 class="card__title">This portfolio</h3>
+                    <p class="card__text">Hand-coded, mobile-first personal site built with HTML, CSS, and vanilla
+                        JavaScript, using self-hosted fonts and deployed on GitHub Pages</p>
+                    <ul class="tag-list" aria-label="Technologies used">
+                        <li>HTML</li>
+                        <li>CSS</li>
+                        <li>JavaScript</li>
+                    </ul>
+                    <div class="project-links">
+                        <a href="https://github.com/Noordeepsinghv/Portfolio" target="_blank"
+                            rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="section section--spacious" id="contact" aria-labelledby="contact-title">
+            <div class="section-header">
+                <div>
+                    <span class="section-kicker">Start a conversation</span>
+                    <h2 class="section-title" id="contact-title">Contact me</h2>
+                </div>
+                <p class="section-lead">Have an idea, question, or interesting problem? Send a note and let’s talk.</p>
+            </div>
+            <form class="contact-form" id="contact-form">
+                <div class="contact-form__field">
+                    <label class="contact-form__label" for="contact-name">Name</label>
+                    <input class="contact-form__control" id="contact-name" name="name" type="text"
+                        autocomplete="name" placeholder="Your name" required>
+                </div>
+                <div class="contact-form__field">
+                    <label class="contact-form__label" for="contact-email">Email</label>
+                    <input class="contact-form__control" id="contact-email" name="email" type="email"
+                        autocomplete="email" placeholder="you@example.com" required>
+                </div>
+                <div class="contact-form__field contact-form__field--wide">
+                    <label class="contact-form__label" for="contact-message">Message</label>
+                    <textarea class="contact-form__control contact-form__control--textarea" id="contact-message"
+                        name="message" rows="5" placeholder="Tell me a little about it..." required></textarea>
+                </div>
+                <div class="contact-form__footer">
+                    <button class="contact-form__button" type="submit">Send message <span
+                            aria-hidden="true">↗</span></button>
+                    <span class="contact-form__status" id="contact-status" aria-live="polite"></span>
+                </div>
+            </form>
+        </section>
     </main>
-    <section id="about" aria-labelledby="about-title">
-        <div class="section-heading">
-            <span class="section-kicker">A little more</span>
-            <h2 id="about-title">About me</h2>
-        </div>
-        <div class="about-content">
-            <p>
-                Currently pursuing a B.Tech in Computer Science and Engineering. Beyond my coursework, I like turning my
-                ideas and imagination into useful solutions. I'm always learning new technologies and aiming to improve
-                1% every day.
-            </p>
-            <dl class="about-details">
-                <div>
-                    <dt>Currently</dt>
-                    <dd>Learning and building</dd>
-                </div>
-                <div>
-                    <dt>Focus</dt>
-                    <dd>Logic Building</dd>
-                    <dd>Web development</dd>
-                </div>
-                <div>
-                    <dt>Open to</dt>
-                    <dd>New ideas and conversations</dd>
-                </div>
-            </dl>
-        </div>
-    </section>
-    <section id="skills" aria-labelledby="skills-title">
-        <div class="skills-heading">
-            <div>
-                <span class="section-kicker">The toolkit</span>
-                <h2 id="skills-title">Skills</h2>
-            </div>
-            <p>A toolkit shaped by building real things: scrapers, games, and systems that actually run.</p>
-        </div>
-        <div class="skills-grid">
-            <article class="skill-group skill-group-accent">
-                <span class="skill-index">01</span>
-                <h3>Programming</h3>
-                <p>Writing logic that works, from console games to data scripts.</p>
-                <ul class="skill-list" aria-label="Programming skills">
-                    <li>C++</li>
-                    <li>Python</li>
-                    <li>JavaScript</li>
-                    <li>Problem solving</li>
-                </ul>
-            </article>
-            <article class="skill-group skill-group-accent">
-                <span class="skill-index">02</span>
-                <h3>Data &amp; automation</h3>
-                <p>Collecting, cleaning, and structuring messy data into something usable.</p>
-                <ul class="skill-list" aria-label="Data and automation skills">
-                    <li>Web scraping</li>
-                    <li>Data cleaning</li>
-                    <li>JSON</li>
-                    <li>Excel formulas</li>
-                </ul>
-            </article>
-            <article class="skill-group skill-group-accent">
-                <span class="skill-index">03</span>
-                <h3>Linux &amp; systems</h3>
-                <p>Comfortable in the terminal, and in tuning setups until they behave.</p>
-                <ul class="skill-list" aria-label="Linux and systems skills">
-                    <li>Ubuntu</li>
-                    <li>Network &amp; proxy routing</li>
-                    <li>Android customization</li>
-                    <li>Open-source tools</li>
-                </ul>
-            </article>
-            <article class="skill-group skill-group-accent">
-                <span class="skill-index">04</span>
-                <h3>Web &amp; workflow</h3>
-                <p>Clean, responsive interfaces, shipped with proper version control.</p>
-                <ul class="skill-list" aria-label="Web and workflow skills">
-                    <li>HTML &amp; CSS</li>
-                    <li>Responsive design</li>
-                    <li>Git &amp; GitHub</li>
-                    <li>Markov chains</li>
-                </ul>
-            </article>
-        </div>
-    </section>
-    <section id="projects" aria-labelledby="projects-title">
-        <div class="projects-heading">
-            <div>
-                <span class="section-kicker">Selected work</span>
-                <h2 id="projects-title">Projects</h2>
-            </div>
-            <p>Small, focused builds that show how I think, learn, and solve problems.</p>
-        </div>
-        <div class="projects-grid">
-            <article class="project-card project-card-featured">
-                <span class="project-number">01</span>
-                <h3> Rock Paper Scissors with Markov-Chain AI </h3>
-                <p>A C++ terminal game where the computer learns your habits instead of playing randomly. It builds a
-                    table of how often each of your moves follows another, predicts your next move from your last one,
-                    and plays the counter. Move history is saved to JSON, so the AI keeps learning across sessions.</p>
-                <ul class="project-tags" aria-label="Technologies used">
-                    <li>C++</li>
-                    <li>Markov chain</li>
-                    <li>JSON (nlohmann/json)</li>
-                </ul>
-                <div class="project-links">
-                    <!-- <a href="index.html" target="_blank"
-                        rel="noopener noreferrer">Live <span aria-hidden="true">↗</span></a> -->
-                    <a href="https://github.com/Noordeepsinghv/rock-paper-scissors" target="_blank"
-                        rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-                </div>
-            </article>
-            <article class="project-card project-card-featured">
-                <span class="project-number">02</span>
-                <h3>Mini Projects</h3>
-                <p>A collection of small front-end projects built with HTML, CSS, and JavaScript to practice DOM
-                    manipulation and event handling. Includes a working calculator, a simple interest calculator, and a
-                    background color switcher, each deployed on GitHub Pages.</p>
-                <ul id="mini-project-links">
-                    <li><a href="https://noordeepsinghv.github.io/Mini-Projects/Calculator/index.html" target="_blank"
-                            rel="noopener noreferrer">Calculator ↗</a>
-                    </li>
-                    <li><a href="https://noordeepsinghv.github.io/Mini-Projects/Simple%20Interest%20Calculator/index.html
 
-" target="_blank" rel="noopener noreferrer">Simple Interest Calculator ↗</a></li>
-                    <li><a href="https://noordeepsinghv.github.io/Mini-Projects/Back-Color-Switcher/backColorSwitcher.html"
-                            target="_blank" rel="noopener noreferrer">Color
-                            Switcher ↗</a></li>
-                </ul>
-                <ul class="project-tags" aria-label="Technologies used">
-                    <li>HTML</li>
-                    <li>CSS</li>
-                    <li>JavaScript</li>
-                </ul>
-                <div class="project-links">
-                    <!-- <a href="index.html" target="_blank"
-                        rel="noopener noreferrer">Live <span aria-hidden="true">↗</span></a> -->
-                    <a href="https://github.com/Noordeepsinghv/Mini-Projects" target="_blank"
-                        rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-                </div>
-            </article>
-            <article class="project-card project-card-featured">
-                <span class="project-number">03</span>
-                <h3>Tic-Tac-Toe</h3>
-                <p>A browser-based Tic-Tac-Toe game built with HTML, CSS, and vanilla JavaScript. My first game project,
-                    where I practiced game state handling and win detection.</p>
-                <ul class="project-tags" aria-label="Technologies used">
-                    <li>HTML</li>
-                    <li>CSS</li>
-                    <li>JavaScript</li>
-                </ul>
-                <div class="project-links">
-                    <a href="https://noordeepsinghv.github.io/tic-tac-toe/" target="_blank"
-                        rel="noopener noreferrer">Live <span aria-hidden="true">↗</span></a>
-                    <a href="https://github.com/Noordeepsinghv/tic-tac-toe" target="_blank"
-                        rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-                </div>
-            </article>
-            <article class="project-card">
-                <span class="project-number">04</span>
-                <h3>This portfolio</h3>
-                <p>Hand-coded, mobile-first personal site built with HTML, CSS, and vanilla JavaScript, using
-                    self-hosted fonts and deployed on GitHub Pages</p>
-                <ul class="project-tags" aria-label="Technologies used">
-                    <li>HTML</li>
-                    <li>CSS</li>
-                    <li>JavaScript</li>
-                </ul>
-                <div class="project-links">
-                    <!-- <a href="index.html" target="_blank" rel="noopener noreferrer">Live <span
-                            aria-hidden="true">↗</span></a> -->
-                    <a href="https://github.com/Noordeepsinghv/Portfolio" target="_blank"
-                        rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-                </div>
-            </article>
-        </div>
-    </section>
-    <section id="contact" aria-labelledby="contact-title">
-        <div class="contact-heading">
-            <div>
-                <span class="section-kicker">Start a conversation</span>
-                <h2 id="contact-title">Contact me</h2>
-            </div>
-            <p>Have an idea, question, or interesting problem? Send a note and let’s talk.</p>
-        </div>
-        <form id="contact-form">
-            <div class="contact-field">
-                <label for="contact-name">Name</label>
-                <input id="contact-name" name="name" type="text" autocomplete="name" placeholder="Your name" required>
-            </div>
-            <div class="contact-field">
-                <label for="contact-email">Email</label>
-                <input id="contact-email" name="email" type="email" autocomplete="email" placeholder="you@example.com"
-                    required>
-            </div>
-            <div class="contact-field contact-field-message">
-                <label for="contact-message">Message</label>
-                <textarea id="contact-message" name="message" rows="5" placeholder="Tell me a little about it..."
-                    required></textarea>
-            </div>
-            <div class="contact-submit">
-                <button type="submit">Send message <span aria-hidden="true">↗</span></button>
-                <span id="contact-status" aria-live="polite"></span>
-            </div>
-        </form>
-    </section>
-    <button id="goto-top-button" type="button" aria-label="Return to top">
-        <i class="fa-solid fa-caret-up"></i>
+    <button class="goto-top" id="goto-top-button" type="button" aria-label="Return to top">
+        <i class="fa-solid fa-caret-up" aria-hidden="true"></i>
     </button>
-    <footer>
-
-    </footer>
-    <script src="assets/js/script.js" defer></script>
-    <script src="https://kit.fontawesome.com/374211dff5.js" crossorigin="anonymous" defer></script>
 </body>
 
 </html>

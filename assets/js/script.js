@@ -1,172 +1,242 @@
-const emailButton = document.querySelector("#email");
-const themeToggle = document.querySelector("#theme-toggle");
-const headerAvatar = document.querySelector("#header-img");
-const headerLinksBlock = document.querySelector("#links-block");
-let iconStackResetTimer;
-let emailMessageTimer;
-let iconStackExpansionClick;
+"use strict";
+
+/* ==========================================================================
+   Config
+   ========================================================================== */
+
 const THEME_KEY = "theme-preference";
-const THEME_ORDER = ["system", "light", "dark"];
-const deviceTheme = window.matchMedia("(prefers-color-scheme: dark)");
+const THEMES = ["system", "light", "dark"];
+const FEEDBACK_DURATION = 1400; // ms: email bubble and spread-out icon stack
 
-const collapseIconStack = () => {
-	window.clearTimeout(iconStackResetTimer);
-	iconStackResetTimer = undefined;
-	headerLinksBlock.style.setProperty("--icon-stack-seperation", "-14px");
+const queries = {
+    prefersDark: window.matchMedia("(prefers-color-scheme: dark)"),
+    // Keep in sync with the 440px breakpoint in style.css, where the icons overlap.
+    compactHeader: window.matchMedia("(max-width: 440px)"),
+    // Keep in sync with the 660px breakpoint in style.css, where the card grid becomes one column.
+    singleColumn: window.matchMedia("(max-width: 660px)"),
+    touchDevice: window.matchMedia("(hover: none) and (any-pointer: coarse)"),
 };
 
-const scheduleIconStackCollapse = () => {
-	window.clearTimeout(iconStackResetTimer);
-	iconStackResetTimer = window.setTimeout(collapseIconStack, 1400);
+/* ==========================================================================
+   Elements
+   ========================================================================== */
+
+const $ = (selector) => document.querySelector(selector);
+
+const emailButton = $("#email");
+const headerAvatar = $("#header-img");
+const socialLinks = $("#social-links");
+const themeToggle = $("#theme-toggle");
+const contactForm = $("#contact-form");
+const contactStatus = $("#contact-status");
+const gotoTopButton = $("#goto-top-button");
+
+const EMAIL_ADDRESS = emailButton.textContent.trim();
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+/* ==========================================================================
+   Header: overlapping social icons (small screens)
+   The stack is tucked by default. A tap spreads it out, then it folds back.
+   Spacing for each state lives in style.css (.is-expanded / .is-tucked).
+   ========================================================================== */
+
+let stackTimer;
+
+const setStackState = (state) => {
+    socialLinks.classList.toggle("is-expanded", state === "expanded");
+    socialLinks.classList.toggle("is-tucked", state === "tucked");
 };
 
-headerLinksBlock.addEventListener("click", (event) => {
-	if (!window.matchMedia("(max-width: 380px)").matches) return;
-
-	if (headerLinksBlock.style.getPropertyValue("--icon-stack-seperation") !== "0px") {
-		event.preventDefault();
-		iconStackExpansionClick = event;
-		window.clearTimeout(iconStackResetTimer);
-		headerLinksBlock.style.setProperty("--icon-stack-seperation", "0px");
-		scheduleIconStackCollapse();
-	}
-});
-
-document.addEventListener("click", (event) => {
-	if (event === iconStackExpansionClick) {
-		iconStackExpansionClick = undefined;
-		return;
-	}
-
-	const separation = headerLinksBlock.style.getPropertyValue("--icon-stack-seperation");
-	if (separation && separation !== "-14px") {
-		collapseIconStack();
-	}
-});
-
-const getPreference = () => {
-	try {
-		const saved = localStorage.getItem(THEME_KEY);
-		return THEME_ORDER.includes(saved) ? saved : "system";
-	} catch {
-		return "system";
-	}
+const resetStack = () => {
+    window.clearTimeout(stackTimer);
+    setStackState(null);
 };
 
-const resolveTheme = (pref) => pref === "system" ? (deviceTheme.matches ? "dark" : "light") : pref;
-
-const applyTheme = (pref) => {
-	document.documentElement.dataset.theme = resolveTheme(pref);
-	themeToggle.setAttribute("data-theme", pref);
-
-	const next = THEME_ORDER[(THEME_ORDER.indexOf(pref) + 1) % THEME_ORDER.length];
-	themeToggle.setAttribute("aria-label", `Theme: ${pref}. Switch to ${next} theme.`);
-	themeToggle.setAttribute("title", `Theme: ${pref}`);
+const showStack = (state) => {
+    window.clearTimeout(stackTimer);
+    setStackState(state);
+    stackTimer = window.setTimeout(resetStack, FEEDBACK_DURATION);
 };
 
-applyTheme(getPreference());
+socialLinks.addEventListener("click", (event) => {
+    const isSpreadOut = socialLinks.classList.contains("is-expanded");
+    if (!queries.compactHeader.matches || isSpreadOut) return;
 
-//Look for toggle click
-themeToggle.addEventListener("click", () => {
-	const current = getPreference();
-	const next = THEME_ORDER[(THEME_ORDER.indexOf(current) + 1) % THEME_ORDER.length];
-	try { localStorage.setItem(THEME_KEY, next); } catch { }
-	applyTheme(next);
+    // First tap only spreads the icons; the next tap follows the link.
+    event.preventDefault();
+    event.stopPropagation();
+    showStack("expanded");
 });
 
-//Follow OS theme changes
-deviceTheme.addEventListener("change", () => {
-	if (getPreference() === "system") applyTheme("system");
-});
+document.addEventListener("click", resetStack);
+
+/* ==========================================================================
+   Header: copy email
+   ========================================================================== */
+
+let emailMessageTimer;
+
+const showEmailMessage = (message) => {
+    emailButton.dataset.message = message;
+    emailButton.classList.add("is-copied");
+    showStack("tucked"); // keeps the icons clear of the message bubble
+
+    window.clearTimeout(emailMessageTimer);
+    emailMessageTimer = window.setTimeout(() => {
+        emailButton.classList.remove("is-copied");
+    }, FEEDBACK_DURATION);
+};
 
 emailButton.addEventListener("click", async () => {
-	const emailAddress = emailButton.textContent.trim();
+    let message = "Copied!";
 
-	try {
-		await navigator.clipboard.writeText(emailAddress);
-		emailButton.style.setProperty("--message", "Copied!");
-		
-	} catch {
-		emailButton.style.setProperty("--message", "Copy failed");
-	}
-	emailButton.classList.add("message");
-	headerLinksBlock.style.setProperty("--icon-stack-seperation", "-26px");
-	scheduleIconStackCollapse();
-	window.clearTimeout(emailMessageTimer);
-	emailMessageTimer = window.setTimeout(() => {
-		emailButton.classList.remove("message");
-	}, 1400);
+    try {
+        await navigator.clipboard.writeText(EMAIL_ADDRESS);
+    } catch {
+        message = "Copy failed";
+    }
+
+    showEmailMessage(message);
 });
 
-const contactForm = document.querySelector("#contact-form");
-const contactStatus = document.querySelector("#contact-status");
+/* ==========================================================================
+   Header: theme toggle (system > light > dark)
+   ========================================================================== */
 
-contactForm.addEventListener("submit", (event) => {
-	event.preventDefault();
-
-	const formData = new FormData(contactForm);
-	const subject = `Portfolio message from ${formData.get("name")}`;
-	const body = `Name: ${formData.get("name")}\nEmail: ${formData.get("email")}\n\n${formData.get("message")}`;
-	const mailto = `mailto:noordeep.tech@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-	contactStatus.textContent = "Opening your email app...";
-	window.location.href = mailto;
-});
-
-const gotoTopButton = document.querySelector("#goto-top-button");
-
-window.addEventListener("scroll", () => {
-	gotoTopButton.classList.toggle("is-scrolled", window.scrollY > 50);
-});
-
-gotoTopButton.addEventListener("click", () => {
-	window.scrollTo({ top: 0, behavior: "smooth" });
-});
-
-const touchDevice = window.matchMedia("(hover: none) and (any-pointer: coarse)");
-
-if (touchDevice.matches) {
-	const introImageFrame = document.querySelector("#intro-image-frame");
-	const scrollCards = document.querySelectorAll(".skill-group, .project-card");
-	const cardObserver = new IntersectionObserver((entries) => {
-		entries.forEach((entry) => {
-			entry.target.classList.toggle("in-view", entry.isIntersecting);
-		});
-	}, { threshold: 1 });
-	let tiltFramePending = false;
-
-	scrollCards.forEach((card) => cardObserver.observe(card));
-
-	const updateImageTilt = () => {
-		const scrollRange = Math.max(1, window.innerHeight * 1.25);
-		const scrollProgress = Math.min(1, Math.max(0, window.scrollY / scrollRange));
-		const tilt = Math.sin(scrollProgress * Math.PI) * 12;
-
-		introImageFrame.style.setProperty("--scroll-tilt", `${tilt}deg`);
-		introImageFrame.classList.add("is-scroll-active");
-		tiltFramePending = false;
-	};
-
-	window.addEventListener("scroll", () => {
-		if (!tiltFramePending) {
-			window.requestAnimationFrame(updateImageTilt);
-			tiltFramePending = true;
-		}
-	}, { passive: true });
-
-	updateImageTilt();
-}
-
-const rotateAvatar = () => {
-	const pageHeight = document.documentElement.scrollHeight;
-	const maxScroll = Math.max(1, pageHeight - window.innerHeight);
-	const scrollDistance = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-	const scrollAngle = scrollDistance * 360;
-	headerAvatar.style.setProperty("--angle", `${scrollAngle}deg`);
+const getThemePreference = () => {
+    try {
+        const saved = localStorage.getItem(THEME_KEY);
+        return THEMES.includes(saved) ? saved : "system";
+    } catch {
+        return "system";
+    }
 };
 
-window.addEventListener("scroll", () => {
-	window.requestAnimationFrame(rotateAvatar);
+const getNextTheme = (preference) => THEMES[(THEMES.indexOf(preference) + 1) % THEMES.length];
+
+const applyTheme = (preference) => {
+    const isDark = preference === "dark" || (preference === "system" && queries.prefersDark.matches);
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+
+    themeToggle.dataset.theme = preference;
+    themeToggle.title = `Theme: ${preference}`;
+    themeToggle.setAttribute(
+        "aria-label",
+        `Theme: ${preference}. Switch to ${getNextTheme(preference)} theme.`
+    );
+};
+
+themeToggle.addEventListener("click", () => {
+    const next = getNextTheme(themeToggle.dataset.theme);
+
+    try {
+        localStorage.setItem(THEME_KEY, next);
+    } catch {
+        // Storage is blocked (e.g. private mode). The theme still changes for this visit.
+    }
+
+    applyTheme(next);
 });
 
-rotateAvatar();
+// Follow OS theme changes while the preference is "system".
+queries.prefersDark.addEventListener("change", () => {
+    if (themeToggle.dataset.theme === "system") applyTheme("system");
+});
+
+applyTheme(getThemePreference());
+
+/* ==========================================================================
+   Contact form: opens the visitor's email app with the message filled in
+   ========================================================================== */
+
+contactForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const { name, email, message } = Object.fromEntries(new FormData(contactForm));
+    const subject = `Portfolio message from ${name}`;
+    const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
+
+    contactStatus.textContent = "Opening your email app...";
+    window.location.href =
+        `mailto:${EMAIL_ADDRESS}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+});
+
+/* ==========================================================================
+   Go-to-top button
+   Smooth scrolling comes from `scroll-behavior` in style.css, so it also
+   respects prefers-reduced-motion.
+   ========================================================================== */
+
+gotoTopButton.addEventListener("click", () => {
+    window.scrollTo({ top: 0 });
+});
+
+/* ==========================================================================
+   Scroll effects
+   Every effect runs from one requestAnimationFrame-throttled scroll listener.
+   ========================================================================== */
+
+// The avatar makes one full turn between the top and the bottom of the page.
+const updateAvatarRotation = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const progress = clamp(window.scrollY / maxScroll, 0, 1);
+    headerAvatar.style.setProperty("--avatar-angle", `${progress * 360}deg`);
+};
+
+const updateGotoTopVisibility = () => {
+    gotoTopButton.classList.toggle("is-visible", window.scrollY > 50);
+};
+
+const scrollEffects = [updateAvatarRotation, updateGotoTopVisibility];
+
+// Touch devices have no hover, so scrolling drives the photo tilt and the card lift instead.
+if (queries.touchDevice.matches) {
+    const photoFrame = $("#intro-image-frame");
+    const cards = document.querySelectorAll(".card");
+
+    // Phones (one column): lift only the card the centre of the screen passes through.
+    // Tablets (two columns): lift every card that is well inside the viewport, so a row lifts together.
+    const updateCardLift = () => {
+        const viewportHeight = window.innerHeight;
+        const viewportCenter = viewportHeight / 2;
+        const isSingleColumn = queries.singleColumn.matches;
+
+        cards.forEach((card) => {
+            const { top, bottom } = card.getBoundingClientRect();
+            const isLifted = isSingleColumn
+                ? top <= viewportCenter && bottom >= viewportCenter
+                : top < viewportHeight * 0.75 && bottom > viewportHeight * 0.25;
+
+            card.classList.toggle("is-lifted", isLifted);
+        });
+    };
+
+    const updateImageTilt = () => {
+        const scrollRange = Math.max(1, window.innerHeight * 1.25);
+        const progress = clamp(window.scrollY / scrollRange, 0, 1);
+        const tilt = Math.sin(progress * Math.PI) * 12;
+        photoFrame.style.setProperty("--scroll-tilt", `${tilt}deg`);
+    };
+
+    photoFrame.classList.add("is-scroll-active");
+    scrollEffects.push(updateImageTilt, updateCardLift);
+}
+
+let scrollFramePending = false;
+
+const runScrollEffects = () => {
+    scrollEffects.forEach((effect) => effect());
+    scrollFramePending = false;
+};
+
+const requestScrollEffects = () => {
+    if (scrollFramePending) return;
+    scrollFramePending = true;
+    window.requestAnimationFrame(runScrollEffects);
+};
+
+window.addEventListener("scroll", requestScrollEffects, { passive: true });
+window.addEventListener("resize", requestScrollEffects); // layout, and the one/two-column mode, can change
+
+runScrollEffects();
